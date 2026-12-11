@@ -64,6 +64,11 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .row.on .val::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--coral);margin-left:3px;vertical-align:-.1em;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.row.on .val::after{animation:none}}
+.crypto{flex:none;display:flex;align-items:center;justify-content:space-around;gap:14px;margin-top:8px;height:34px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--lime);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;width:100%}
+.crypto b{font-weight:600;opacity:.6;font-size:12.5px;margin-right:2px}
+.crypto .cc{display:flex;align-items:baseline;gap:4px}
+.crypto i{font-style:normal;font-size:12px}
+.crypto i.up{color:#7bd88f}.crypto i.dn{color:#ff8a78}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(44px,.8fr) repeat(5,minmax(40px,1fr));gap:8px;margin-top:10px;flex:1;min-height:0}
 @media (pointer:fine){.pad{max-height:560px}}
 .pad button{height:100%;border:0;border-radius:14px;background:var(--key);color:#fff;font:500 clamp(22px,3.4dvh,30px)/1 "Inter Tight",Inter,sans-serif}
@@ -73,7 +78,7 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .pad .vat{background:#f2f2f2;color:#000;font-size:16px;font-weight:600;grid-column:span 2;line-height:1.15}
 .pad .vat small{display:block;font-size:12px;font-weight:500;opacity:.65}
 .pad .zero{grid-column:span 2}
-@media (max-height:720px){header{margin:2px 2px 8px}.row{padding:6px 14px}.badge{width:34px;height:34px}.val{font-size:22px}.meta{font-size:12px}.pad{gap:6px;margin-top:8px;grid-template-rows:minmax(38px,.8fr) repeat(5,minmax(36px,1fr))}.pad .vat small{display:none}}
+@media (max-height:720px){.crypto{height:30px;margin-top:6px}header{margin:2px 2px 8px}.row{padding:6px 14px}.badge{width:34px;height:34px}.val{font-size:22px}.meta{font-size:12px}.pad{gap:6px;margin-top:8px;grid-template-rows:minmax(38px,.8fr) repeat(5,minmax(36px,1fr))}.pad .vat small{display:none}}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;justify-content:center;align-items:flex-end;z-index:10}
 .sheet[hidden]{display:none}
 .sheet-in{background:#111;color:#f2f2f2;width:100%;max-width:560px;max-height:85dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(16px,env(safe-area-inset-left))}
@@ -113,6 +118,11 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
   </header>
 
   <div class="board" id="board"></div>
+
+  <button class="crypto" id="crypto" aria-label="Ceny kryptomien, ťukni pre obnovenie">
+    <span class="cc"><b>BTC</b> <span id="p-BTC">–</span> <i id="c-BTC"></i></span>
+    <span class="cc"><b>SOL</b> <span id="p-SOL">–</span> <i id="c-SOL"></i></span>
+  </button>
 
   <div class="pad" id="pad">
     <button class="vat" data-k="vat+">× 1,23<small>pripočítať DPH</small></button>
@@ -268,7 +278,18 @@ function currentValue(c) {
   return isFinite(v) ? v : NaN;
 }
 
+function paintStrip() {
+  for (const c of ['BTC','SOL']) {
+    const d = crypto && crypto[c];
+    document.getElementById('p-' + c).textContent = d ? fmt(d.p, d.p >= 1000 ? 0 : 2) + ' €' : '–';
+    const chEl = document.getElementById('c-' + c);
+    const ch = d && typeof d.ch === 'number' && isFinite(d.ch) ? d.ch : null;
+    chEl.textContent = ch === null ? '' : (ch >= 0 ? '▲' : '▼') + fmt(Math.abs(ch), 1) + ' %';
+    chEl.className = ch === null ? '' : (ch >= 0 ? 'up' : 'dn');
+  }
+}
 function paint() {
+  paintStrip();
   const r = rates && rates.r;
   for (const c of order()) {
     const row = board.querySelector(`[data-c="${c}"]`);
@@ -507,6 +528,7 @@ function scheduleCrypto() {
   slotTimer = setTimeout(() => { if (!document.hidden) refreshCrypto(true); scheduleCrypto(); }, wait);
 }
 scheduleCrypto();
+document.getElementById('crypto').addEventListener('click', () => refreshCrypto(true));
 
 function setUsd(v) {
   commitDraft(true);
