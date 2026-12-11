@@ -1,0 +1,33 @@
+{
+  "name": "menova-kalkulacka",
+  "productName": "Menová kalkulačka",
+  "version": "1.0.0",
+  "description": "Menová kalkulačka EUR, CZK, PLN, HUF, USD, SOL a BTC",
+  "author": "RadoSK13",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "sk.radosk13.menovakalkulacka",
+    "productName": "Menová kalkulačka",
+    "artifactName": "Menova-kalkulacka-Setup-${version}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Menová kalkulačka"
+    }
+  }
+}

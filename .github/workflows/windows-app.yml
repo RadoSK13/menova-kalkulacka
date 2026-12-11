@@ -1,0 +1,54 @@
+name: Windows appka
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pribaliť webovú appku
+        run: |
+          mkdir -p desktop/app
+          cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png desktop/app/
+
+      - name: Nastaviť verziu podľa tagu
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: desktop
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+
+      - name: Zostaviť inštalátor
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalator
+          path: desktop/dist/*.exe
+
+      - name: Zverejniť ako GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" desktop/dist/*.exe \
+            --title "Menová kalkulačka $GITHUB_REF_NAME pre Windows" \
+            --notes "Inštalátor pre Windows. Stiahni súbor .exe a spusti ho. Ak Windows ukáže modré okno SmartScreen, klikni na Ďalšie informácie a potom Spustiť aj tak."
