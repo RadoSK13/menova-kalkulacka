@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kurzy">
 <style>
 /* VOICE: pokojný, presný nástroj na peniaze, ako zmenárenská tabuľa
@@ -28,9 +28,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}
 html{touch-action:manipulation}
-@media (pointer:coarse){html,body{overflow:hidden}body{position:fixed;inset:0;width:100%}}
+@media (pointer:coarse){html,body{overflow:hidden}body{position:fixed;inset:0;width:100%;height:100%}.wrap{height:100% !important;min-height:0 !important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.wrap{max-width:560px;margin:0 auto;height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(14px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto;height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(14px,env(safe-area-inset-left))}
 .board{flex:none}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--lime);margin:4px 2px 12px}
 h1{font:700 clamp(19px,5.4vw,26px)/1.1 "Inter Tight",Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,8 +62,9 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .row.on .val::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--coral);margin-left:3px;vertical-align:-.1em;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.row.on .val::after{animation:none}}
-.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(44px,.8fr) repeat(5,minmax(40px,1fr));gap:8px;margin-top:10px;flex:1;min-height:0;max-height:520px}
-.pad button{height:100%;border:0;border-radius:14px;background:var(--key);color:#fff;font:500 22px/1 "Inter Tight",Inter,sans-serif}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(44px,.8fr) repeat(5,minmax(40px,1fr));gap:8px;margin-top:10px;flex:1;min-height:0}
+@media (pointer:fine){.pad{max-height:560px}}
+.pad button{height:100%;border:0;border-radius:14px;background:var(--key);color:#fff;font:500 clamp(22px,3.4dvh,30px)/1 "Inter Tight",Inter,sans-serif}
 .pad button:active{filter:brightness(1.4)}
 .pad .fn{background:var(--key2);font-size:19px}
 .pad .op{background:var(--coral);font-size:24px}
