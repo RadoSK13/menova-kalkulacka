@@ -169,6 +169,8 @@ let showUsd = load('usd', false);
 let active = load('active', 'EUR');
 let expr = String(load('amount', '100')).replace(/\./g, ',').replace(/[^\d,+−×÷]/g, '');
 let justDone = false;
+const sheet = document.getElementById('sheet');
+const histEl = document.getElementById('hist');
 let history = load('history', []);
 if (!Array.isArray(history)) history = [];   // po "=" alebo DPH začne ďalšia číslica nové číslo
 
@@ -235,6 +237,7 @@ function build() {
 
 function select(c) {
   if (c === active) return;
+  commitDraft(true);
   const v = currentValue(c);
   active = c;
   expr = isNaN(v) ? '' : toExpr(v, CUR[c].dec);
@@ -304,6 +307,7 @@ function press(k) {
   } else if (k === 'back') {
     if (justDone) { expr = ''; } else expr = expr.slice(0, -1);
   } else if (k === 'C') {
+    commitDraft(true);
     expr = '';
   } else if (k === '%') {
     const ln = lastNumber(expr);
@@ -311,6 +315,7 @@ function press(k) {
     const n = parseFloat(ln.replace(',', '.')) / 100;
     expr = expr.slice(0, expr.length - ln.length) + toExpr(n, 6);
   } else if (k === '=' || k === 'vat+' || k === 'vat-') {
+    clearTimeout(idle);
     let v = evaluate(expr);
     if (isNaN(v)) return;
     let shown = expr.replace(/[+−×÷,]+$/, '');
@@ -325,18 +330,38 @@ function press(k) {
   justDone = false;
   save('amount', expr);
   paint();
+  armIdle();
 }
 
-function record(ex, v) {
-  history.unshift({e:ex, v:v, c:active, t:Date.now()});
+// Výpočet sa ukladá aj bez "=": po 3 s nečinnosti, pri C, zmene meny, otvorení histórie alebo zavretí appky.
+// Kým sa ten istý príklad ďalej píše, prepisuje sa jeho posledný záznam, takže nevznikajú duplikáty.
+let draftId = null, idle = null;
+function record(ex, v, final = true) {
+  const top = history[0];
+  if (draftId && top && top.id === draftId) {
+    top.e = ex; top.v = v; top.c = active; top.t = Date.now();
+  } else if (top && top.e === ex && top.c === active && Date.now() - top.t < 10 * 60 * 1000) {
+    top.t = Date.now();
+  } else {
+    const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    history.unshift({id, e:ex, v:v, c:active, t:Date.now()});
+    if (!final) draftId = id;
+  }
+  if (final) draftId = null;
+  if (!sheet.hidden) renderHist();
   if (history.length > 100) history.length = 100;
   save('history', history);
 }
-const sheet = document.getElementById('sheet');
-const histEl = document.getElementById('hist');
+function commitDraft(final) {
+  clearTimeout(idle);
+  const ex = expr.replace(/[+−×÷,]+$/, '');
+  if (hasOp(ex)) { const v = evaluate(ex); if (!isNaN(v)) { record(ex, v, final); return; } }
+  if (final) draftId = null;
+}
+function armIdle() { clearTimeout(idle); idle = setTimeout(() => commitDraft(false), 3000); }
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function renderHist() {
-  if (!history.length) { histEl.innerHTML = '<li class="empty">Zatiaľ žiadne výpočty. Výpočet sa uloží po stlačení =, alebo DPH.</li>'; return; }
+  if (!history.length) { histEl.innerHTML = '<li class="empty">Zatiaľ žiadne výpočty. Výpočet sa uloží sám, keď chvíľu nepíšeš.</li>'; return; }
   const today = new Date().toDateString();
   histEl.innerHTML = history.map((h, i) => {
     const d = new Date(h.t);
@@ -345,7 +370,7 @@ function renderHist() {
     return `<li><button data-i="${i}"><span class="hm">${esc(when)}</span><div class="he">${esc(pretty(String(h.e)))} =</div><div class="hr">${esc(fmt(Number(h.v), CUR[cur].dec))} ${esc(cur)}</div></button></li>`;
   }).join('');
 }
-function openHist() { renderHist(); sheet.hidden = false; document.getElementById('hClose').focus(); }
+function openHist() { commitDraft(false); renderHist(); sheet.hidden = false; document.getElementById('hClose').focus(); }
 function closeHist() { sheet.hidden = true; document.getElementById('histBtn').focus(); }
 document.getElementById('histBtn').addEventListener('click', openHist);
 document.getElementById('hClose').addEventListener('click', closeHist);
@@ -433,7 +458,8 @@ function setUsd(v) {
 
 usdBtn.addEventListener('click', () => setUsd(!showUsd));
 refreshBtn.addEventListener('click', () => refresh(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) commitDraft(false); else refresh(false); });
+window.addEventListener('pagehide', () => commitDraft(false));
 window.addEventListener('online', () => refresh(true));
 
 usdBtn.setAttribute('aria-pressed', String(showUsd));
