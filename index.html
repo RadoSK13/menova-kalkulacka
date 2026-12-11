@@ -67,6 +67,10 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .crypto{flex:none;display:flex;align-items:center;justify-content:space-around;gap:14px;margin-top:8px;height:34px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--lime);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;width:100%}
 .crypto b{font-weight:600;opacity:.6;font-size:12.5px;margin-right:2px}
 .crypto .cc{display:flex;align-items:baseline;gap:4px}
+.crypto .cc{align-items:center}
+.mini{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;flex:none;overflow:hidden}
+.mini svg{width:100%;height:100%;display:block}
+.mini.btc{background:#f7931a;color:#fff;font-weight:700;font-size:13px;line-height:1}
 .crypto i{font-style:normal;font-size:12px}
 .crypto i.up{color:#7bd88f}.crypto i.dn{color:#ff8a78}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(44px,.8fr) repeat(5,minmax(40px,1fr));gap:8px;margin-top:10px;flex:1;min-height:0}
@@ -120,8 +124,8 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
   <div class="board" id="board"></div>
 
   <button class="crypto" id="crypto" aria-label="Ceny kryptomien, ťukni pre obnovenie">
-    <span class="cc"><b>BTC</b> <span id="p-BTC">–</span> <i id="c-BTC"></i></span>
-    <span class="cc"><b>SOL</b> <span id="p-SOL">–</span> <i id="c-SOL"></i></span>
+    <span class="cc"><span class="mini" id="m-SOL"></span><span id="p-SOL">–</span> <i id="c-SOL"></i></span>
+    <span class="cc"><span class="mini btc">₿</span><span id="p-BTC">–</span> <i id="c-BTC"></i></span>
   </button>
 
   <div class="pad" id="pad">
@@ -174,7 +178,10 @@ const FLAG = {
   PLN:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>',
   HUF:'<rect width="30" height="6.67" fill="#ce2939"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#477050"/>'
 };
-const badge = c => FLAG[c]
+const SOL_SVG = '<svg viewBox="0 0 100 100"><defs><linearGradient id="solg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><rect width="100" height="100" fill="#000"/><g fill="url(#solg)"><path d="M32 27H84L70 40H18Z"/><path d="M18 44H70L84 57H32Z"/><path d="M32 61H84L70 74H18Z"/></g></svg>';
+const badge = c => c === 'SOL'
+  ? `<span class="badge flag" aria-hidden="true">${SOL_SVG}</span>`
+  : FLAG[c]
   ? `<span class="badge flag" aria-hidden="true"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${FLAG[c]}</svg></span>`
   : `<span class="badge" style="background:${CUR[c].color}${c === 'BTC' ? ';font-size:20px' : ''}">${c === 'BTC' ? '₿' : c}</span>`;
 const OPS = '+−×÷';
@@ -279,7 +286,7 @@ function currentValue(c) {
 }
 
 function paintStrip() {
-  for (const c of ['BTC','SOL']) {
+  for (const c of ['SOL','BTC']) {
     const d = crypto && crypto[c];
     document.getElementById('p-' + c).textContent = d ? fmt(d.p, d.p >= 1000 ? 0 : 2) + ' €' : '–';
     const chEl = document.getElementById('c-' + c);
@@ -554,6 +561,7 @@ build();
 if (rates) describe();
 refresh(false);
 refreshCrypto(false);
+document.getElementById('m-SOL').innerHTML = SOL_SVG.replace('id="solg"', 'id="solg2"').replace('url(#solg)', 'url(#solg2)');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
