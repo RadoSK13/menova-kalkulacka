@@ -64,13 +64,6 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .row.on .val::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--coral);margin-left:3px;vertical-align:-.1em;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.row.on .val::after{animation:none}}
-.crypto{flex:none;display:flex;align-items:center;gap:14px;margin-top:8px;height:34px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--lime);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;width:100%;text-align:left}
-.crypto b{font-weight:600;opacity:.6;font-size:12.5px;margin-right:2px}
-.crypto .cc{display:flex;align-items:baseline;gap:4px}
-.crypto i{font-style:normal;font-size:12px}
-.crypto i.up{color:#7bd88f}.crypto i.dn{color:#ff8a78}
-.crypto .ct{margin-left:auto;font-size:12px;opacity:.55}
-.crypto .ct.err{color:#ffb3a6;opacity:1}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(44px,.8fr) repeat(5,minmax(40px,1fr));gap:8px;margin-top:10px;flex:1;min-height:0}
 @media (pointer:fine){.pad{max-height:560px}}
 .pad button{height:100%;border:0;border-radius:14px;background:var(--key);color:#fff;font:500 clamp(22px,3.4dvh,30px)/1 "Inter Tight",Inter,sans-serif}
@@ -80,7 +73,7 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .pad .vat{background:#f2f2f2;color:#000;font-size:16px;font-weight:600;grid-column:span 2;line-height:1.15}
 .pad .vat small{display:block;font-size:12px;font-weight:500;opacity:.65}
 .pad .zero{grid-column:span 2}
-@media (max-height:720px){.crypto{height:30px;margin-top:6px}.crypto i{display:none}header{margin:2px 2px 8px}.row{padding:6px 14px}.badge{width:34px;height:34px}.val{font-size:22px}.meta{font-size:12px}.pad{gap:6px;margin-top:8px;grid-template-rows:minmax(38px,.8fr) repeat(5,minmax(36px,1fr))}.pad .vat small{display:none}}
+@media (max-height:720px){header{margin:2px 2px 8px}.row{padding:6px 14px}.badge{width:34px;height:34px}.val{font-size:22px}.meta{font-size:12px}.pad{gap:6px;margin-top:8px;grid-template-rows:minmax(38px,.8fr) repeat(5,minmax(36px,1fr))}.pad .vat small{display:none}}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;justify-content:center;align-items:flex-end;z-index:10}
 .sheet[hidden]{display:none}
 .sheet-in{background:#111;color:#f2f2f2;width:100%;max-width:560px;max-height:85dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(16px,env(safe-area-inset-left))}
@@ -112,7 +105,7 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
       <button class="icon" id="histBtn" aria-label="História výpočtov" title="História výpočtov">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
       </button>
-      <button class="icon" id="usd" aria-pressed="false" title="Zobraziť americký dolár">USD</button>
+      <button class="icon" id="usd" aria-pressed="false" title="Zobraziť USD, Solanu a Bitcoin">USD</button>
       <button class="icon" id="refresh" aria-label="Obnoviť kurzy" title="Obnoviť kurzy">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
       </button>
@@ -120,12 +113,6 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
   </header>
 
   <div class="board" id="board"></div>
-
-  <button class="crypto" id="crypto" aria-label="Ceny kryptomien, ťukni pre obnovenie">
-    <span class="cc"><b>BTC</b> <span id="p-BTC">–</span> <i id="c-BTC"></i></span>
-    <span class="cc"><b>SOL</b> <span id="p-SOL">–</span> <i id="c-SOL"></i></span>
-    <span class="ct" id="c-time"></span>
-  </button>
 
   <div class="pad" id="pad">
     <button class="vat" data-k="vat+">× 1,23<small>pripočítať DPH</small></button>
@@ -167,7 +154,9 @@ const CUR = {
   USD:{name:'Americký dolár',color:'#3b7a57',dec:2},
   CZK:{name:'Česká koruna',color:'#c8102e',dec:2},
   PLN:{name:'Poľský zlotý',color:'#dc143c',dec:2},
-  HUF:{name:'Maďarský forint',color:'#477050',dec:0}
+  HUF:{name:'Maďarský forint',color:'#477050',dec:0},
+  SOL:{name:'Solana',color:'linear-gradient(135deg,#9945ff,#14f195)',dec:4,crypto:true},
+  BTC:{name:'Bitcoin',color:'#f7931a',dec:6,crypto:true}
 };
 const VAT = 1.23;
 const FLAG = {
@@ -177,13 +166,14 @@ const FLAG = {
 };
 const badge = c => FLAG[c]
   ? `<span class="badge flag" aria-hidden="true"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${FLAG[c]}</svg></span>`
-  : `<span class="badge" style="background:${CUR[c].color}">${c}</span>`;
+  : `<span class="badge" style="background:${CUR[c].color}${c === 'BTC' ? ';font-size:20px' : ''}">${c === 'BTC' ? '₿' : c}</span>`;
 const OPS = '+−×÷';
 const LS = k => 'kurzy.' + k;
 const load = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch {} };
 
 let rates = load('rates', null);
+let crypto = load('crypto', null);   // {t, BTC:{p,ch}, SOL:{p,ch}}
 let showUsd = load('usd', false);
 let active = load('active', 'EUR');
 let expr = String(load('amount', '100')).replace(/\./g, ',').replace(/[^\d,+−×÷]/g, '');
@@ -198,7 +188,7 @@ const statusEl = document.getElementById('status');
 const usdBtn = document.getElementById('usd');
 const refreshBtn = document.getElementById('refresh');
 
-const order = () => showUsd ? ['EUR','USD','CZK','PLN','HUF'] : ['EUR','CZK','PLN','HUF'];
+const order = () => showUsd ? ['EUR','USD','SOL','BTC'] : ['EUR','CZK','PLN','HUF'];
 const fmt = (v, dec) => new Intl.NumberFormat('sk-SK', {minimumFractionDigits:dec, maximumFractionDigits:dec}).format(v);
 const fmtRate = v => new Intl.NumberFormat('sk-SK', {maximumSignificantDigits:5}).format(v);
 // číslo -> text do výrazu (bez medzier, s čiarkou, max 2 desatinné miesta)
@@ -265,13 +255,17 @@ function select(c) {
   paint();
 }
 
+// koľko jednotiek meny c je za 1 EUR
+function perEur(c) {
+  if (CUR[c] && CUR[c].crypto) { const d = crypto && crypto[c]; return d && d.p > 0 ? 1 / d.p : NaN; }
+  const r = rates && rates.r; return r && r[c] ? r[c] : NaN;
+}
 function currentValue(c) {
   const base = evaluate(expr);
-  const r = rates && rates.r;
   if (isNaN(base)) return NaN;
   if (c === active) return base;
-  if (!r) return NaN;
-  return base / r[active] * r[c];
+  const v = base / perEur(active) * perEur(c);
+  return isFinite(v) ? v : NaN;
 }
 
 function paint() {
@@ -280,7 +274,11 @@ function paint() {
     const row = board.querySelector(`[data-c="${c}"]`);
     row.classList.toggle('on', c === active);
     const rtEl = document.getElementById('rt-' + c);
-    const rateTxt = r ? (c === 'EUR' ? (showUsd ? '1 EUR = ' + fmtRate(r.USD) + ' USD' : '') : '1 EUR = ' + fmtRate(r[c]) + ' ' + c) : '';
+    let rateTxt = '';
+    if (CUR[c].crypto) {
+      const d = crypto && crypto[c];
+      if (d) rateTxt = '1 ' + c + ' = ' + fmt(d.p, d.p >= 1000 ? 0 : 2) + ' €' + (typeof d.ch === 'number' && isFinite(d.ch) ? ' ' + (d.ch >= 0 ? '▲' : '▼') + fmt(Math.abs(d.ch), 1) + ' %' : '');
+    } else if (r) rateTxt = c === 'EUR' ? '' : '1 EUR = ' + fmtRate(r[c]) + ' ' + c;
     // rozpísaný príklad sa ukáže na mieste kurzu, aby sa výška riadku nemenila
     const showEx = c === active && hasOp(expr);
     rtEl.textContent = showEx ? '\u200e' + pretty(expr) + '\u200e' : rateTxt;
@@ -404,7 +402,7 @@ histEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const h = history[+b.dataset.i]; if (!h) return;
   const cur = CUR[h.c] ? h.c : 'EUR';
-  if (cur === 'USD' && !showUsd) setUsd(true);
+  if (!order().includes(cur)) setUsd(!showUsd);
   active = cur; expr = toExpr(Number(h.v), CUR[cur].dec); justDone = true;
   save('active', active); save('amount', expr);
   closeHist(); paint();
@@ -474,7 +472,6 @@ async function refresh(force) {
 }
 
 // ---- BTC a SOL v eurách, obnova každých 5 minút ----
-let crypto = load('crypto', null);   // {t, BTC:{p,ch}, SOL:{p,ch}}
 const CR_SOURCES = [
   async () => {
     const j = await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana&vs_currencies=eur&include_24hr_change=true');
@@ -485,48 +482,48 @@ const CR_SOURCES = [
     return {BTC:{p:parseFloat(b.data.amount), ch:null}, SOL:{p:parseFloat(s.data.amount), ch:null}};
   }
 ];
-function paintCrypto(err) {
-  for (const c of ['BTC','SOL']) {
-    const d = crypto && crypto[c];
-    document.getElementById('p-' + c).textContent = d ? fmt(d.p, c === 'BTC' ? 0 : 2) + ' €' : '–';
-    const chEl = document.getElementById('c-' + c);
-    const ch = d && typeof d.ch === 'number' && isFinite(d.ch) ? d.ch : null;
-    chEl.textContent = ch === null ? '' : (ch >= 0 ? '▲' : '▼') + fmt(Math.abs(ch), 1) + ' %';
-    chEl.className = ch === null ? '' : (ch >= 0 ? 'up' : 'dn');
-  }
-  const tEl = document.getElementById('c-time');
-  tEl.textContent = crypto ? new Date(crypto.t).toLocaleTimeString('sk-SK', {hour:'2-digit', minute:'2-digit'}) : '';
-  tEl.classList.toggle('err', !!err);
-  tEl.title = err ? 'Offline, posledná uložená cena' : 'Čas poslednej aktualizácie';
-}
 let crBusy = false;
 async function refreshCrypto(force) {
   if (crBusy) return;
-  if (!force && crypto && Date.now() - crypto.t < 4.5 * 60 * 1000) return;
+  if (!force && crypto && crypto.t >= lastSlot()) return;
   crBusy = true;
   for (const src of CR_SOURCES) {
     try {
       const got = await src();
       if (!(got.BTC.p > 0 && got.SOL.p > 0)) throw new Error('zlé dáta');
       crypto = {t:Date.now(), ...got}; save('crypto', crypto);
-      crBusy = false; paintCrypto(false); return;
+      crBusy = false; paint(); return;
     } catch (e) { /* ďalší zdroj */ }
   }
-  crBusy = false; paintCrypto(true);
+  crBusy = false;
 }
-document.getElementById('crypto').addEventListener('click', () => refreshCrypto(true));
-setInterval(() => { if (!document.hidden) refreshCrypto(false); }, 30 * 1000);
+// obnova zarovnaná na okrúhle 5 minúty (:00, :05, :10 …)
+const SLOT = 5 * 60 * 1000;
+const lastSlot = () => Math.floor(Date.now() / SLOT) * SLOT;
+let slotTimer = null;
+function scheduleCrypto() {
+  clearTimeout(slotTimer);
+  const wait = lastSlot() + SLOT - Date.now() + 1500;
+  slotTimer = setTimeout(() => { if (!document.hidden) refreshCrypto(true); scheduleCrypto(); }, wait);
+}
+scheduleCrypto();
 
 function setUsd(v) {
+  commitDraft(true);
+  const eurVal = currentValue('EUR');
   showUsd = v; save('usd', v);
+  if (!order().includes(active)) {
+    active = 'EUR'; expr = isNaN(eurVal) ? '' : toExpr(eurVal, 2); justDone = true;
+    save('active', active); save('amount', expr);
+  }
   usdBtn.setAttribute('aria-pressed', String(v));
-  usdBtn.title = v ? 'Skryť americký dolár' : 'Zobraziť americký dolár';
+  usdBtn.title = v ? 'Späť na CZK, PLN a HUF' : 'Zobraziť USD, Solanu a Bitcoin';
   build();
 }
 
 usdBtn.addEventListener('click', () => setUsd(!showUsd));
 refreshBtn.addEventListener('click', () => refresh(true));
-document.addEventListener('visibilitychange', () => { if (document.hidden) commitDraft(false); else { refresh(false); refreshCrypto(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) commitDraft(false); else { refresh(false); refreshCrypto(false); scheduleCrypto(); } });
 window.addEventListener('pagehide', () => commitDraft(false));
 window.addEventListener('online', () => refresh(true));
 
@@ -534,7 +531,6 @@ usdBtn.setAttribute('aria-pressed', String(showUsd));
 build();
 if (rates) describe();
 refresh(false);
-paintCrypto(false);
 refreshCrypto(false);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
