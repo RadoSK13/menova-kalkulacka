@@ -46,6 +46,9 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .row:first-child{border-top:0}
 .row.on{background:var(--act);box-shadow:inset 4px 0 0 var(--coral)}
 .badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 "Inter Tight",Inter,sans-serif;color:#fff;flex:none}
+.badge.flag{overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative}
+.badge.flag svg{width:100%;height:100%;display:block}
+.badge.flag::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--mute);line-height:1.3}
 .meta b{color:var(--ink);font-size:14px;font-weight:600}
 .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -148,6 +151,14 @@ const CUR = {
   HUF:{name:'Maďarský forint',color:'#477050',dec:0}
 };
 const VAT = 1.23;
+const FLAG = {
+  CZK:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0L15 10L0 20Z" fill="#11457e"/>',
+  PLN:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>',
+  HUF:'<rect width="30" height="6.67" fill="#ce2939"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#477050"/>'
+};
+const badge = c => FLAG[c]
+  ? `<span class="badge flag" aria-hidden="true"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${FLAG[c]}</svg></span>`
+  : `<span class="badge" style="background:${CUR[c].color}">${c}</span>`;
 const OPS = '+−×÷';
 const LS = k => 'kurzy.' + k;
 const load = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -211,7 +222,7 @@ function build() {
   if (!order().includes(active)) active = 'EUR';
   board.innerHTML = order().map(c => `
     <button class="row" data-c="${c}" aria-label="Počítať v ${CUR[c].name}">
-      <span class="badge" style="background:${CUR[c].color}">${c}</span>
+      ${badge(c)}
       <span>
         <span class="meta"><span><b>${c}</b> ${CUR[c].name}</span><span id="rt-${c}"></span></span>
         <div class="expr" id="ex-${c}"></div>
