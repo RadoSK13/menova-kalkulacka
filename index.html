@@ -59,6 +59,8 @@ button:focus-visible,.row:focus-visible{outline:3px solid var(--coral);outline-o
 .expr:empty{display:none}
 .val{font:600 clamp(22px,6.5vw,30px)/1.2 "Inter Tight",Inter,sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .val.ph{color:var(--mute)}
+.val{height:1.2em}.val:empty::before{content:"\00a0"}
+.meta{min-height:1.3em}.meta .exl{color:var(--ink);font-weight:600;direction:rtl}
 .row.on .val::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--coral);margin-left:3px;vertical-align:-.1em;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.row.on .val::after{animation:none}}
@@ -264,12 +266,17 @@ function paint() {
   for (const c of order()) {
     const row = board.querySelector(`[data-c="${c}"]`);
     row.classList.toggle('on', c === active);
-    document.getElementById('rt-' + c).textContent = r ? (c === 'EUR' ? (showUsd ? '1 EUR = ' + fmtRate(r.USD) + ' USD' : '') : '1 EUR = ' + fmtRate(r[c]) + ' ' + c) : '';
+    const rtEl = document.getElementById('rt-' + c);
+    const rateTxt = r ? (c === 'EUR' ? (showUsd ? '1 EUR = ' + fmtRate(r.USD) + ' USD' : '') : '1 EUR = ' + fmtRate(r[c]) + ' ' + c) : '';
+    // rozpísaný príklad sa ukáže na mieste kurzu, aby sa výška riadku nemenila
+    const showEx = c === active && hasOp(expr);
+    rtEl.textContent = showEx ? '\u200e' + pretty(expr) + '\u200e' : rateTxt;
+    rtEl.classList.toggle('exl', showEx);
     const ex = document.getElementById('ex-' + c);
     const vEl = document.getElementById('v-' + c);
     const v = currentValue(c);
     if (c === active) {
-      ex.textContent = hasOp(expr) ? '‎' + pretty(expr) : '';
+      ex.textContent = '';
       if (hasOp(expr)) vEl.textContent = isNaN(v) ? '–' : '= ' + fmt(v, CUR[c].dec);
       else vEl.textContent = expr ? formatTyped(expr) : '0';
       vEl.classList.toggle('ph', !expr);
